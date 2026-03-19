@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    // Target modern JS — Node 22 supports all ES2022 features natively
+    "target": "ES2022",
+    "lib": ["ES2022"],
+
+    // NodeNext = use Node.js module resolution (requires .js extensions in imports)
+    // This might feel weird at first — you import './foo.js' even though the file is foo.ts
+    // TypeScript compiles foo.ts -> foo.js, so the .js extension is correct at runtime
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+
+    // strict: true enables a bundle of strict checks:
+    // - strictNullChecks: variables can't be null/undefined unless you say so
+    // - noImplicitAny: every variable must have a known type
+    // - strictFunctionTypes: functions must match their type signatures exactly
+    // These catch bugs at compile time instead of runtime
+    "strict": true,
+
+    // Extra strictness: index access (array[0]) returns T | undefined instead of T
+    // Prevents "cannot read property of undefined" crashes
+    "noUncheckedIndexedAccess": true,
+
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+
+    // Generate .d.ts files so other packages can use your types
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true
+  },
+  "exclude": ["node_modules"]
+}

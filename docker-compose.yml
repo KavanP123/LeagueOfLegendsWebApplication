@@ -1,0 +1,39 @@
+# Docker Compose sets up your local development infrastructure
+# Run: docker compose up -d
+# This starts PostgreSQL and Redis in the background
+#
+# You don't need to install PostgreSQL or Redis locally —
+# Docker handles it and keeps them isolated from your system
+
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: lol-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: lol_db
+    ports:
+      - "5432:5432"   # Your app connects on localhost:5432
+    volumes:
+      - postgres_data:/var/lib/postgresql/data  # Data persists between restarts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: lol-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes  # Persist data to disk
+
+volumes:
+  postgres_data:
+  redis_data:

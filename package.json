@@ -1,0 +1,21 @@
+{
+  "name": "lol-application",
+  "version": "0.0.1",
+  "private": true,
+  "packageManager": "pnpm@10.32.1",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "db:generate": "turbo --filter=@lol/db db:generate",
+    "db:migrate": "turbo --filter=@lol/db db:migrate",
+    "db:studio": "turbo --filter=@lol/db db:studio"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.7",
+    "prettier": "^3.2.5",
+    "tsx": "^4.11.0",
+    "turbo": "^2.1.0",
+    "typescript": "^5.4.5"
+  }
+}
