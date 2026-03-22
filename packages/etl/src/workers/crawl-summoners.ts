@@ -44,7 +44,16 @@ export async function seedHighRankSummoners(
   client:   RiotClient,
   region:   RegionTag,
 ): Promise<{ seeded: number }> {
-  throw new Error('TODO: implement seedHighRankSummoners()')
+  let seeded = 0;
+  // 1. Fetch Challenger league
+  const challenger = await client.getChallengerLeague('RANKED_SOLO_5x5', region)
+  for(const entry of challenger.entries) {
+    // 2a. Fetch summoner profile
+    const summonerProfile = await client.getSummonerById(entry.summonerId, region)
+    const account = await client.getAccountByRiotId(account.gameName, account.tagLine, region)
+
+}
+  return { seeded }
 }
 
 // TODO: Implement this function

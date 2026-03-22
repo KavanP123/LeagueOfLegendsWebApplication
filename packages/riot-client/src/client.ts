@@ -54,24 +54,24 @@ export class RiotClient {
   // INTERNAL HELPERS — not called directly by ETL workers
   // ============================================================
 
-  // TODO: Implement this private method
-  // Returns (or creates) a ky instance for the given platform region
-  //
-  // Use ky.create() to configure:
-  //   - prefixUrl: RIOT_API_BASE(region) = 'https://na1.api.riotgames.com'
-  //   - headers: { 'X-Riot-Token': this.apiKey }  ← how Riot authenticates you
-  //   - hooks.beforeRequest: call this.rateLimiter.acquire() to wait if we're at the limit
-  //   - hooks.afterResponse: check if response.status === 429, call rateLimiter.handleRateLimitResponse()
-  //   - retry: { limit: 3 }  ← retry up to 3 times on network errors
   private getPlatformClient(region: RegionTag): KyInstance {
     if (!this.platformClients.has(region)) {
-      // TODO: create and cache a ky instance for this region
-      throw new Error('TODO: implement getPlatformClient()')
+      this.platformClients.set(region, ky.create({
+        prefixUrl: RIOT_API_BASE(region),
+        headers: { 'X-Riot-Token': this.apiKey },
+        hooks: {
+          beforeRequest: [async () => { await this.rateLimiter.acquire() }],
+          afterResponse: [async (_req, _opts, response) => {
+            if (response.status === 429) {
+              const retryAfter = Number(response.headers.get('Retry-After') ?? 1)
+              await this.rateLimiter.handleRateLimitResponse(retryAfter)
+            }
+          }],
+        },
+        retry: { limit: 3 },
+      }))
     }
     return this.platformClients.get(region)!
-    // The ! at the end is a TypeScript "non-null assertion"
-    // We just set the value above, so we know it's not undefined
-    // Using ! tells TypeScript to trust us — don't do this lightly
   }
 
   // TODO: Same as above but for routing regions (americas, europe, asia)
